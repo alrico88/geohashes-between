@@ -3,24 +3,27 @@ import ngeohash from 'ngeohash';
 import type { BBox } from './helpers/geohash';
 import { traverseGeohashes } from './helpers/traversal';
 import {
+  validateBBox,
   validatePosition,
   validatePrecision,
   validateSamePrecisionGeohashes,
 } from './helpers/validator';
 
+export type { BBox };
+
 /**
- * Finds the geohashes of a given precision between two coordinates
+ * Finds the geohashes of a given precision along the straight segment between two coordinates.
  *
- * @export
- * @param {Position} pointA Starting coordinate [lon, lat]
- * @param {Position} pointB End coordinate [lon, lat]
- * @param {number} precision Desired geohash precision
- * @return {string[]} The list of geohashes between those coords
+ * @param pointA - Starting coordinate as `[lon, lat]`.
+ * @param pointB - Ending coordinate as `[lon, lat]`.
+ * @param precision - Integer geohash precision from `1` to `12`.
+ * @returns Deduplicated geohashes in first-contact order, including boundary contacts.
+ * @throws {ValiError} If `precision`, `pointA`, or `pointB` is invalid.
  */
 export function getGeohashesBetweenCoordinates(
   pointA: Position,
   pointB: Position,
-  precision: number,
+  precision: number
 ): string[] {
   validatePrecision(precision);
 
@@ -32,65 +35,74 @@ export function getGeohashesBetweenCoordinates(
 }
 
 /**
- * Gets a list of geohashes between a starting and end geohash
- * Both geohashes should be of the same precision
+ * Finds the geohashes between a starting and an ending geohash of the same precision.
  *
- * @export
- * @param {string} geohashStart The starting geohash
- * @param {string} geohashEnd The ending geohash
- * @param {boolean} [includeStartEnd=false] Whether to include starting and ending geohash in the returned list
- * @return {string[]} The list of geohashes between start and end
+ * @param geohashStart - Starting geohash (case-insensitive base32).
+ * @param geohashEnd - Ending geohash of the same length (case-insensitive base32).
+ * @param includeStartEnd - Whether to include `geohashStart` and `geohashEnd` in the result. Defaults to `false`.
+ * @returns List of lowercase geohashes between start and end.
+ * @throws {ValiError} If either geohash is invalid or their lengths differ.
  */
 export function getGeohashesBetweenTwoGeohashes(
   geohashStart: string,
   geohashEnd: string,
-  includeStartEnd = false,
+  includeStartEnd = false
 ): string[] {
   validateSamePrecisionGeohashes(geohashStart, geohashEnd);
 
-  const pointA = ngeohash.decode(geohashStart);
-  const pointB = ngeohash.decode(geohashEnd);
+  const normalizedStart = geohashStart.toLowerCase();
+  const normalizedEnd = geohashEnd.toLowerCase();
+
+  const pointA = ngeohash.decode(normalizedStart);
+  const pointB = ngeohash.decode(normalizedEnd);
 
   const geohashesBetween = getGeohashesBetweenCoordinates(
     [pointA.longitude, pointA.latitude],
     [pointB.longitude, pointB.latitude],
-    geohashStart.length,
+    normalizedStart.length
   );
 
   return includeStartEnd === true
     ? geohashesBetween
-    : geohashesBetween.filter(
-        (geohash) => ![geohashStart, geohashEnd].includes(geohash),
-      );
+    : geohashesBetween.filter((geohash) => ![normalizedStart, normalizedEnd].includes(geohash));
 }
 
 /**
- * Find the geohashes of a given precision that form a BBox ring
+ * Finds the geohashes of a given precision that form the perimeter ring of a bounding box.
+ * Supports RFC 7946 antimeridian-crossing bounding boxes where `minLon > maxLon`.
  *
- * @export
- * @param {BBox} bbox The BBox to find the ring geohashes
- * @param {number} precision Precision for the geohashes
- * @returns {string[]} Geohashes list
+ * @param bbox - Bounding box as `[minLon, minLat, maxLon, maxLat]`.
+ * @param precision - Integer geohash precision from `1` to `12`.
+ * @returns Deduplicated list of geohashes along the bounding-box perimeter.
+ * @throws {RangeError | ValiError} If `bbox` or `precision` is invalid.
  */
 export function getBBoxRingGeohashes(bbox: BBox, precision: number): string[] {
+  validateBBox(bbox);
   const [minLon, minLat, maxLon, maxLat] = bbox;
-  const sw = [minLon, minLat];
-  const se = [maxLon, minLat];
-  const nw = [minLon, maxLat];
-  const ne = [maxLon, maxLat];
+  const sw: Position = [minLon, minLat];
+  const se: Position = [maxLon, minLat];
+  const nw: Position = [minLon, maxLat];
+  const ne: Position = [maxLon, maxLat];
 
-  const uniqueGeohashes = [
-    [nw, ne],
-    [ne, se],
-    [se, sw],
-    [sw, nw],
-  ].reduce((acc, coords) => {
-    const [start, end] = coords;
-    const geohashesBetween = getGeohashesBetweenCoordinates(
-      start,
-      end,
-      precision,
-    );
+  const edges: [Position, Position][] =
+    minLon <= maxLon
+      ? [
+          [nw, ne],
+          [ne, se],
+          [se, sw],
+          [sw, nw],
+        ]
+      : [
+          [nw, [180, maxLat]],
+          [[-180, maxLat], ne],
+          [ne, se],
+          [se, [-180, minLat]],
+          [[180, minLat], sw],
+          [sw, nw],
+        ];
+
+  const uniqueGeohashes = edges.reduce((acc, [start, end]) => {
+    const geohashesBetween = getGeohashesBetweenCoordinates(start, end, precision);
 
     geohashesBetween.forEach((geohash) => {
       acc.add(geohash);

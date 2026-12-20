@@ -1,69 +1,72 @@
 {
-  "version": "3.0.0",
   "name": "geohashes-between",
-  "author": "Alberto Rico",
+  "version": "3.0.0",
   "keywords": [
-    "geohashes",
     "between",
-    "direction"
+    "direction",
+    "geohashes"
   ],
+  "license": "MIT",
+  "author": "Alberto Rico",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/alrico88/geohashes-between.git"
-  },
-  "sideEffects": false,
-  "license": "MIT",
-  "type": "module",
-  "packageManager": "bun@1.4.3",
-  "engines": {
-    "node": ">=22"
-  },
-  "main": "./dist/index.cjs",
-  "module": "./dist/index.js",
-  "types": "./dist/esm/index.d.ts",
-  "exports": {
-    ".": {
-      "import": {
-        "types": "./dist/esm/index.d.ts",
-        "default": "./dist/index.js"
-      },
-      "require": {
-        "types": "./dist/cjs/index.d.cts",
-        "default": "./dist/index.cjs"
-      }
-    }
   },
   "files": [
     "dist",
     "README.md",
     "LICENSE"
   ],
-  "scripts": {
-    "dev": "rslib build --watch",
-    "build": "rslib build",
-    "test": "vitest run",
-    "coverage": "vitest run --coverage",
-    "lint": "biome check .",
-    "lint:fix": "biome check --write .",
-    "typecheck": "tsc --noEmit -p tsconfig.check.json",
-    "lint:package": "bun run build && publint --strict && attw --pack",
-    "check": "bun run lint:package && bun run lint && bun run typecheck && bun run coverage",
-    "prepack": "bun run lint && bun run typecheck && bun run build"
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.mjs",
+  "types": "./dist/index.d.mts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.mts",
+        "default": "./dist/index.mjs"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    },
+    "./package.json": "./package.json"
   },
-  "devDependencies": {
-    "@arethetypeswrong/cli": "0.18.5",
-    "@biomejs/biome": "^2.5.15",
-    "@rslib/core": "^1.0.3",
-    "@types/geojson": "^7946.0.16",
-    "@types/ngeohash": "^0.6.4",
-    "@vitest/coverage-v8": "5.0.5",
-    "publint": "0.3.25",
-    "typescript": "^7.0.2",
-    "vitest": "^5.0.5"
+  "scripts": {
+    "build": "vp pack",
+    "dev": "vp pack --watch",
+    "test": "vp test run",
+    "coverage": "vp test run --coverage",
+    "check": "vp check",
+    "fix": "vp check --fix",
+    "prepublishOnly": "vp run build",
+    "lint:package": "bun run build && publint --strict && attw --pack"
   },
   "dependencies": {
     "grid-cross": "1.0.0",
     "ngeohash": "^0.6.3",
-    "valibot": "^1.5.0"
-  }
+    "valibot": "^1.6.0"
+  },
+  "devDependencies": {
+    "@arethetypeswrong/cli": "0.18.6",
+    "@types/geojson": "^7946.0.16",
+    "@types/ngeohash": "^0.6.4",
+    "@types/node": "^26.6.12",
+    "@vitest/coverage-v8": "5.1.2",
+    "publint": "0.3.25",
+    "typescript": "^7.1.2",
+    "vite-plus": "1.11.1",
+    "vitest": "5.1.2"
+  },
+  "overrides": {
+    "vite": "npm:@voidzero-dev/vite-plus-core@8.4.4001",
+    "vitest": "5.1.2"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "packageManager": "bun@1.5.0"
 }
