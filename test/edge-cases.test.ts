@@ -62,12 +62,21 @@ describe('BBox validation', () => {
     expect(() => getBBoxRingGeohashes([0, 0, Number.POSITIVE_INFINITY, 1], 4)).toThrow();
   });
 
-  test('rejects inverted latitude or antimeridian-crossing longitude', () => {
+  test('rejects inverted latitude', () => {
     expect(() => getBBoxRingGeohashes([0, 10, 1, 5], 4)).toThrow(
       'BBox minLat must be less than or equal to maxLat'
     );
-    expect(() => getBBoxRingGeohashes([170, 0, -170, 10], 4)).toThrow(
-      'BBox minLon must be less than or equal to maxLon'
-    );
+  });
+
+  test('supports RFC 7946 antimeridian-crossing bboxes with minLon > maxLon', () => {
+    const ring = getBBoxRingGeohashes([170, -1, -170, 1], 2);
+
+    expect(ring).toContain('xb');
+    expect(ring).toContain('80');
+    expect(ring).toContain('2p');
+    expect(ring).toContain('rz');
+    expect(ring).not.toContain('s0');
+    expect(ring).not.toContain('7z');
+    expect(new Set(ring).size).toBe(ring.length);
   });
 });

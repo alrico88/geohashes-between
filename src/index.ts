@@ -77,18 +77,29 @@ export function getGeohashesBetweenTwoGeohashes(
 export function getBBoxRingGeohashes(bbox: BBox, precision: number): string[] {
   validateBBox(bbox);
   const [minLon, minLat, maxLon, maxLat] = bbox;
-  const sw = [minLon, minLat];
-  const se = [maxLon, minLat];
-  const nw = [minLon, maxLat];
-  const ne = [maxLon, maxLat];
+  const sw: Position = [minLon, minLat];
+  const se: Position = [maxLon, minLat];
+  const nw: Position = [minLon, maxLat];
+  const ne: Position = [maxLon, maxLat];
 
-  const uniqueGeohashes = [
-    [nw, ne],
-    [ne, se],
-    [se, sw],
-    [sw, nw],
-  ].reduce((acc, coords) => {
-    const [start, end] = coords;
+  const edges: [Position, Position][] =
+    minLon <= maxLon
+      ? [
+          [nw, ne],
+          [ne, se],
+          [se, sw],
+          [sw, nw],
+        ]
+      : [
+          [nw, [180, maxLat]],
+          [[-180, maxLat], ne],
+          [ne, se],
+          [se, [-180, minLat]],
+          [[180, minLat], sw],
+          [sw, nw],
+        ];
+
+  const uniqueGeohashes = edges.reduce((acc, [start, end]) => {
     const geohashesBetween = getGeohashesBetweenCoordinates(start, end, precision);
 
     geohashesBetween.forEach((geohash) => {

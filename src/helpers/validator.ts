@@ -45,10 +45,6 @@ const bboxSchema = pipe(
   check(
     ([, minLat, , maxLat]) => minLat <= maxLat,
     'BBox minLat must be less than or equal to maxLat'
-  ),
-  check(
-    ([minLon, , maxLon]) => minLon <= maxLon,
-    'BBox minLon must be less than or equal to maxLon (antimeridian-crossing bboxes are not supported)'
   )
 );
 
@@ -79,7 +75,7 @@ export function validateSamePrecisionGeohashes(geohashA: string, geohashB: strin
 
 /**
  * @param bbox - Bounding box as [minLon, minLat, maxLon, maxLat].
- * @throws {ValiError} If bbox does not contain 4 finite in-range coordinates, minLat > maxLat, or minLon > maxLon.
+ * @throws {ValiError} If bbox does not contain 4 finite in-range coordinates or minLat > maxLat.
  */
 export function validateBBox(bbox: number[]): void {
   if (!Array.isArray(bbox) || bbox.length !== 4) {
