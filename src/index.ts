@@ -3,6 +3,7 @@ import ngeohash from 'ngeohash';
 import type { BBox } from './helpers/geohash';
 import { traverseGeohashes } from './helpers/traversal';
 import {
+  validateBBox,
   validatePosition,
   validatePrecision,
   validateSamePrecisionGeohashes,
@@ -48,19 +49,22 @@ export function getGeohashesBetweenTwoGeohashes(
 ): string[] {
   validateSamePrecisionGeohashes(geohashStart, geohashEnd);
 
-  const pointA = ngeohash.decode(geohashStart);
-  const pointB = ngeohash.decode(geohashEnd);
+  const normalizedStart = geohashStart.toLowerCase();
+  const normalizedEnd = geohashEnd.toLowerCase();
+
+  const pointA = ngeohash.decode(normalizedStart);
+  const pointB = ngeohash.decode(normalizedEnd);
 
   const geohashesBetween = getGeohashesBetweenCoordinates(
     [pointA.longitude, pointA.latitude],
     [pointB.longitude, pointB.latitude],
-    geohashStart.length,
+    normalizedStart.length,
   );
 
   return includeStartEnd === true
     ? geohashesBetween
     : geohashesBetween.filter(
-        (geohash) => ![geohashStart, geohashEnd].includes(geohash),
+        (geohash) => ![normalizedStart, normalizedEnd].includes(geohash),
       );
 }
 
@@ -73,6 +77,7 @@ export function getGeohashesBetweenTwoGeohashes(
  * @returns {string[]} Geohashes list
  */
 export function getBBoxRingGeohashes(bbox: BBox, precision: number): string[] {
+  validateBBox(bbox);
   const [minLon, minLat, maxLon, maxLat] = bbox;
   const sw = [minLon, minLat];
   const se = [maxLon, minLat];

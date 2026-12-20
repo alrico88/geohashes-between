@@ -1,6 +1,11 @@
 import { describe, expect, test } from 'vitest';
-import { getGeohashesBetweenCoordinates } from '../src';
+import {
+  getBBoxRingGeohashes,
+  getGeohashesBetweenCoordinates,
+  getGeohashesBetweenTwoGeohashes,
+} from '../src';
 import { cloneArray } from '../src/helpers/clone';
+import type { BBox } from '../src/helpers/geohash';
 
 describe('Precision validation', () => {
   test.each([0, 13, Number.NaN, Number.POSITIVE_INFINITY])(
@@ -31,4 +36,48 @@ describe('cloneArray', () => {
       expect(original).not.toContain('ezer');
     },
   );
+});
+
+describe('Geohash pair validation and normalization', () => {
+  test('excludes uppercase start and end geohashes when includeStartEnd is false', () => {
+    expect(getGeohashesBetweenTwoGeohashes('EZEP', 'EZEX')).toStrictEqual([
+      'ezer',
+    ]);
+  });
+
+  test('rejects empty strings and invalid base32 characters', () => {
+    expect(() => getGeohashesBetweenTwoGeohashes('', '')).toThrow(
+      'Geohashes must be non-empty valid base32 strings',
+    );
+    expect(() => getGeohashesBetweenTwoGeohashes('ezaa', 'ezep')).toThrow(
+      'Geohashes must be non-empty valid base32 strings',
+    );
+  });
+});
+
+describe('BBox validation', () => {
+  test('rejects bboxes that do not have 4 coordinates', () => {
+    expect(() => getBBoxRingGeohashes([0, 0, 1] as unknown as BBox, 4)).toThrow(
+      RangeError,
+    );
+    expect(() =>
+      getBBoxRingGeohashes([0, 0, 1, 1, 2] as unknown as BBox, 4),
+    ).toThrow(RangeError);
+  });
+
+  test('rejects non-finite coordinates', () => {
+    expect(() => getBBoxRingGeohashes([Number.NaN, 0, 1, 1], 4)).toThrow();
+    expect(() =>
+      getBBoxRingGeohashes([0, 0, Number.POSITIVE_INFINITY, 1], 4),
+    ).toThrow();
+  });
+
+  test('rejects inverted latitude or antimeridian-crossing longitude', () => {
+    expect(() => getBBoxRingGeohashes([0, 10, 1, 5], 4)).toThrow(
+      'BBox minLat must be less than or equal to maxLat',
+    );
+    expect(() => getBBoxRingGeohashes([170, 0, -170, 10], 4)).toThrow(
+      'BBox minLon must be less than or equal to maxLon',
+    );
+  });
 });
