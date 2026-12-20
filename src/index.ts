@@ -1,22 +1,24 @@
 import type { Position } from 'geojson';
 import ngeohash from 'ngeohash';
-import type { BBox } from './helpers/geohash.js';
-import { traverseGeohashes } from './helpers/traversal.js';
+import type { BBox } from './helpers/geohash';
+import { traverseGeohashes } from './helpers/traversal';
 import {
   validateBBox,
   validatePosition,
   validatePrecision,
   validateSamePrecisionGeohashes,
-} from './helpers/validator.js';
+} from './helpers/validator';
+
+export type { BBox };
 
 /**
- * Finds the geohashes of a given precision between two coordinates
+ * Finds the geohashes of a given precision along the straight segment between two coordinates.
  *
- * @export
- * @param {Position} pointA Starting coordinate [lon, lat]
- * @param {Position} pointB End coordinate [lon, lat]
- * @param {number} precision Desired geohash precision
- * @return {string[]} The list of geohashes between those coords
+ * @param pointA - Starting coordinate as `[lon, lat]`.
+ * @param pointB - Ending coordinate as `[lon, lat]`.
+ * @param precision - Integer geohash precision from `1` to `12`.
+ * @returns Deduplicated geohashes in first-contact order, including boundary contacts.
+ * @throws {ValiError} If `precision`, `pointA`, or `pointB` is invalid.
  */
 export function getGeohashesBetweenCoordinates(
   pointA: Position,
@@ -33,14 +35,13 @@ export function getGeohashesBetweenCoordinates(
 }
 
 /**
- * Gets a list of geohashes between a starting and end geohash
- * Both geohashes should be of the same precision
+ * Finds the geohashes between a starting and an ending geohash of the same precision.
  *
- * @export
- * @param {string} geohashStart The starting geohash
- * @param {string} geohashEnd The ending geohash
- * @param {boolean} [includeStartEnd=false] Whether to include starting and ending geohash in the returned list
- * @return {string[]} The list of geohashes between start and end
+ * @param geohashStart - Starting geohash (case-insensitive base32).
+ * @param geohashEnd - Ending geohash of the same length (case-insensitive base32).
+ * @param includeStartEnd - Whether to include `geohashStart` and `geohashEnd` in the result. Defaults to `false`.
+ * @returns List of lowercase geohashes between start and end.
+ * @throws {ValiError} If either geohash is invalid or their lengths differ.
  */
 export function getGeohashesBetweenTwoGeohashes(
   geohashStart: string,
@@ -67,12 +68,13 @@ export function getGeohashesBetweenTwoGeohashes(
 }
 
 /**
- * Find the geohashes of a given precision that form a BBox ring
+ * Finds the geohashes of a given precision that form the perimeter ring of a bounding box.
+ * Supports RFC 7946 antimeridian-crossing bounding boxes where `minLon > maxLon`.
  *
- * @export
- * @param {BBox} bbox The BBox to find the ring geohashes
- * @param {number} precision Precision for the geohashes
- * @returns {string[]} Geohashes list
+ * @param bbox - Bounding box as `[minLon, minLat, maxLon, maxLat]`.
+ * @param precision - Integer geohash precision from `1` to `12`.
+ * @returns Deduplicated list of geohashes along the bounding-box perimeter.
+ * @throws {RangeError | ValiError} If `bbox` or `precision` is invalid.
  */
 export function getBBoxRingGeohashes(bbox: BBox, precision: number): string[] {
   validateBBox(bbox);

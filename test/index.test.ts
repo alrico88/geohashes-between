@@ -3,8 +3,8 @@ import {
   getBBoxRingGeohashes,
   getGeohashesBetweenCoordinates,
   getGeohashesBetweenTwoGeohashes,
-} from '../src/index.js';
-import type { BBox } from '../src/helpers/geohash.js';
+} from '../src/index';
+import type { BBox } from '../src/helpers/geohash';
 
 describe('Test getting geohashes in between two geohashes', () => {
   test('Start and end geohashes should not be included in results by default', () => {

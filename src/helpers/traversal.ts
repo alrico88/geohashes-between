@@ -1,7 +1,7 @@
 import type { Position } from 'geojson';
 import { traverseGrid } from 'grid-cross';
 import ngeohash from 'ngeohash';
-import { getGeohashBBox } from './geohash.js';
+import { getGeohashBBox } from './geohash';
 
 /**
  * @param coordinate - Longitude or latitude in degrees.

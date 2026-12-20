@@ -5,9 +5,9 @@ import {
   getBBoxRingGeohashes,
   getGeohashesBetweenCoordinates,
   getGeohashesBetweenTwoGeohashes,
-} from '../src/index.js';
-import { getGeohashBBox } from '../src/helpers/geohash.js';
-import { firstContact, geometryCases, oracle } from './support/geometry.js';
+} from '../src/index';
+import { getGeohashBBox } from '../src/helpers/geohash';
+import { firstContact, geometryCases, oracle } from './support/geometry';
 
 const sorted = (hashes: string[]) => [...hashes].sort();
 

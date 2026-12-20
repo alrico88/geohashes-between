@@ -1,7 +1,7 @@
 import type { Position } from 'geojson';
 import ngeohash from 'ngeohash';
-import type { BBox } from '../../src/helpers/geohash.js';
-import { getGeohashBBox } from '../../src/helpers/geohash.js';
+import type { BBox } from '../../src/helpers/geohash';
+import { getGeohashBBox } from '../../src/helpers/geohash';
 
 interface GeometryCase {
   name: string;

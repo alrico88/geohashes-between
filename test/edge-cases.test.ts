@@ -3,9 +3,9 @@ import {
   getBBoxRingGeohashes,
   getGeohashesBetweenCoordinates,
   getGeohashesBetweenTwoGeohashes,
-} from '../src/index.js';
-import { cloneArray } from '../src/helpers/clone.js';
-import type { BBox } from '../src/helpers/geohash.js';
+} from '../src/index';
+import { cloneArray } from '../src/helpers/clone';
+import type { BBox } from '../src/helpers/geohash';
 
 describe('Precision validation', () => {
   test.each([0, 13, Number.NaN, Number.POSITIVE_INFINITY])(
