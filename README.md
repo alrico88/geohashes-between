@@ -12,17 +12,18 @@ Using yarn, `yarn add geohashes-between`.
 
 ## Development
 
-Use Bun 1.4.3 (pinned in `package.json`).
+Use Bun 1.5.0 (pinned in `package.json`).
 
 ```sh
 bun install --frozen-lockfile
 bun run check
+bun run coverage
+bun run build
 ```
 
-`check` builds the package, validates its exports and types with publint and
-Are the Types Wrong, runs Biome and TypeScript, and runs tests with coverage.
-Use `bun run lint:fix` to format and apply lint fixes, or `bun run dev` to
-rebuild on changes. GitHub Actions runs the same checks.
+`check` runs Vite+ lint, format, and type checking. Use `bun run fix` to format
+and apply lint fixes, or `bun run dev` to rebuild on changes. GitHub Actions runs
+the same checks.
 
 ## Usage
 

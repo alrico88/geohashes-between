@@ -1,13 +1,13 @@
 import type { Position } from 'geojson';
 import ngeohash from 'ngeohash';
-import type { BBox } from './helpers/geohash';
-import { traverseGeohashes } from './helpers/traversal';
+import type { BBox } from './helpers/geohash.js';
+import { traverseGeohashes } from './helpers/traversal.js';
 import {
   validateBBox,
   validatePosition,
   validatePrecision,
   validateSamePrecisionGeohashes,
-} from './helpers/validator';
+} from './helpers/validator.js';
 
 /**
  * Finds the geohashes of a given precision between two coordinates
@@ -21,7 +21,7 @@ import {
 export function getGeohashesBetweenCoordinates(
   pointA: Position,
   pointB: Position,
-  precision: number,
+  precision: number
 ): string[] {
   validatePrecision(precision);
 
@@ -45,7 +45,7 @@ export function getGeohashesBetweenCoordinates(
 export function getGeohashesBetweenTwoGeohashes(
   geohashStart: string,
   geohashEnd: string,
-  includeStartEnd = false,
+  includeStartEnd = false
 ): string[] {
   validateSamePrecisionGeohashes(geohashStart, geohashEnd);
 
@@ -58,14 +58,12 @@ export function getGeohashesBetweenTwoGeohashes(
   const geohashesBetween = getGeohashesBetweenCoordinates(
     [pointA.longitude, pointA.latitude],
     [pointB.longitude, pointB.latitude],
-    normalizedStart.length,
+    normalizedStart.length
   );
 
   return includeStartEnd === true
     ? geohashesBetween
-    : geohashesBetween.filter(
-        (geohash) => ![normalizedStart, normalizedEnd].includes(geohash),
-      );
+    : geohashesBetween.filter((geohash) => ![normalizedStart, normalizedEnd].includes(geohash));
 }
 
 /**
@@ -91,11 +89,7 @@ export function getBBoxRingGeohashes(bbox: BBox, precision: number): string[] {
     [sw, nw],
   ].reduce((acc, coords) => {
     const [start, end] = coords;
-    const geohashesBetween = getGeohashesBetweenCoordinates(
-      start,
-      end,
-      precision,
-    );
+    const geohashesBetween = getGeohashesBetweenCoordinates(start, end, precision);
 
     geohashesBetween.forEach((geohash) => {
       acc.add(geohash);

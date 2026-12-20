@@ -17,7 +17,7 @@ const precisionSchema = pipe(
   number(precisionMessage),
   integer(precisionMessage),
   minValue(1, precisionMessage),
-  maxValue(12, precisionMessage),
+  maxValue(12, precisionMessage)
 );
 const positionSchema = tuple([
   pipe(number(), finite(), minValue(-180), maxValue(180)),
@@ -26,17 +26,14 @@ const positionSchema = tuple([
 const base32Regex = /^[0-9bcdefghjkmnpqrstuvwxyz]+$/i;
 const geohashSchema = pipe(
   string(),
-  check(
-    (value) => base32Regex.test(value),
-    'Geohashes must be non-empty valid base32 strings',
-  ),
+  check((value) => base32Regex.test(value), 'Geohashes must be non-empty valid base32 strings')
 );
 const geohashPairSchema = pipe(
   tuple([geohashSchema, geohashSchema]),
   check(
     ([start, end]) => start.length === end.length,
-    'Both geohashes should be of the same length',
-  ),
+    'Both geohashes should be of the same length'
+  )
 );
 const bboxSchema = pipe(
   tuple([
@@ -47,12 +44,12 @@ const bboxSchema = pipe(
   ]),
   check(
     ([, minLat, , maxLat]) => minLat <= maxLat,
-    'BBox minLat must be less than or equal to maxLat',
+    'BBox minLat must be less than or equal to maxLat'
   ),
   check(
     ([minLon, , maxLon]) => minLon <= maxLon,
-    'BBox minLon must be less than or equal to maxLon (antimeridian-crossing bboxes are not supported)',
-  ),
+    'BBox minLon must be less than or equal to maxLon (antimeridian-crossing bboxes are not supported)'
+  )
 );
 
 /**
@@ -76,10 +73,7 @@ export function validatePosition(point: Position): void {
  * @param geohashB - Ending geohash, which must have the same length.
  * @throws {ValiError} If the inputs are not valid non-empty base32 geohashes of matching length.
  */
-export function validateSamePrecisionGeohashes(
-  geohashA: string,
-  geohashB: string,
-): void {
+export function validateSamePrecisionGeohashes(geohashA: string, geohashB: string): void {
   parse(geohashPairSchema, [geohashA, geohashB]);
 }
 
@@ -89,9 +83,7 @@ export function validateSamePrecisionGeohashes(
  */
 export function validateBBox(bbox: number[]): void {
   if (!Array.isArray(bbox) || bbox.length !== 4) {
-    throw new RangeError(
-      'BBox must be an array of 4 numbers: [minLon, minLat, maxLon, maxLat]',
-    );
+    throw new RangeError('BBox must be an array of 4 numbers: [minLon, minLat, maxLon, maxLat]');
   }
   parse(bboxSchema, bbox);
 }

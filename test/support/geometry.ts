@@ -1,7 +1,7 @@
 import type { Position } from 'geojson';
 import ngeohash from 'ngeohash';
-import type { BBox } from '../../src/helpers/geohash';
-import { getGeohashBBox } from '../../src/helpers/geohash';
+import type { BBox } from '../../src/helpers/geohash.js';
+import { getGeohashBBox } from '../../src/helpers/geohash.js';
 
 interface GeometryCase {
   name: string;
@@ -75,11 +75,7 @@ export const geometryCases: GeometryCase[] = [
  * @param bbox - Closed geohash rectangle.
  * @returns First contact parameter, or undefined when the rectangle is missed.
  */
-export function firstContact(
-  from: Position,
-  to: Position,
-  bbox: BBox,
-): number | undefined {
+export function firstContact(from: Position, to: Position, bbox: BBox): number | undefined {
   if (
     Math.max(from[0], to[0]) < bbox[0] ||
     Math.min(from[0], to[0]) > bbox[2] ||
@@ -121,33 +117,17 @@ export function firstContact(
  * @param precision - Geohash precision.
  * @returns Touched hashes ordered by contact time, then column and row.
  */
-export function oracle(
-  from: Position,
-  to: Position,
-  precision: number,
-): string[] {
+export function oracle(from: Position, to: Position, precision: number): string[] {
   const width = 360 / 2 ** Math.ceil((precision * 5) / 2);
   const height = 180 / 2 ** Math.floor((precision * 5) / 2);
-  const minX = Math.max(
-    0,
-    Math.floor((Math.min(from[0], to[0]) + 180) / width) - 1,
-  );
-  const maxX = Math.min(
-    360 / width - 1,
-    Math.floor((Math.max(from[0], to[0]) + 180) / width) + 1,
-  );
-  const minY = Math.max(
-    0,
-    Math.floor((Math.min(from[1], to[1]) + 90) / height) - 1,
-  );
-  const maxY = Math.min(
-    180 / height - 1,
-    Math.floor((Math.max(from[1], to[1]) + 90) / height) + 1,
-  );
+  const minX = Math.max(0, Math.floor((Math.min(from[0], to[0]) + 180) / width) - 1);
+  const maxX = Math.min(360 / width - 1, Math.floor((Math.max(from[0], to[0]) + 180) / width) + 1);
+  const minY = Math.max(0, Math.floor((Math.min(from[1], to[1]) + 90) / height) - 1);
+  const maxY = Math.min(180 / height - 1, Math.floor((Math.max(from[1], to[1]) + 90) / height) + 1);
 
   if ((maxX - minX + 1) * (maxY - minY + 1) > 20_000) {
     throw new RangeError(
-      'Oracle limited to 20,000 candidate cells; reduce precision or segment length',
+      'Oracle limited to 20,000 candidate cells; reduce precision or segment length'
     );
   }
 
@@ -155,11 +135,7 @@ export function oracle(
 
   for (let x = minX; x <= maxX; x++) {
     for (let y = minY; y <= maxY; y++) {
-      const hash = ngeohash.encode(
-        -90 + (y + 0.5) * height,
-        -180 + (x + 0.5) * width,
-        precision,
-      );
+      const hash = ngeohash.encode(-90 + (y + 0.5) * height, -180 + (x + 0.5) * width, precision);
       const time = firstContact(from, to, getGeohashBBox(hash));
 
       if (time !== undefined) {
@@ -168,7 +144,5 @@ export function oracle(
     }
   }
 
-  return hits
-    .sort((a, b) => a.time - b.time || a.x - b.x || a.y - b.y)
-    .map(({ hash }) => hash);
+  return hits.sort((a, b) => a.time - b.time || a.x - b.x || a.y - b.y).map(({ hash }) => hash);
 }

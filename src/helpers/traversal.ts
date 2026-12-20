@@ -1,7 +1,7 @@
 import type { Position } from 'geojson';
 import { traverseGrid } from 'grid-cross';
 import ngeohash from 'ngeohash';
-import { getGeohashBBox } from './geohash';
+import { getGeohashBBox } from './geohash.js';
 
 /**
  * @param coordinate - Longitude or latitude in degrees.
@@ -31,11 +31,7 @@ function normalize(coordinate: number, origin: number, size: number): number {
  * @param precision - Validated integer geohash precision.
  * @returns All touched geohashes in first-contact order, including boundary contacts.
  */
-export function traverseGeohashes(
-  pointA: Position,
-  pointB: Position,
-  precision: number,
-): string[] {
+export function traverseGeohashes(pointA: Position, pointB: Position, precision: number): string[] {
   const start = ngeohash.encode(pointA[1], pointA[0], precision);
   const [west, south, east, north] = getGeohashBBox(start);
   const width = east - west;
@@ -48,31 +44,16 @@ export function traverseGeohashes(
 
   // A local origin retains small offsets that adding 180/90 could round away.
   for (const [column, row] of traverseGrid({
-    from: [
-      normalize(pointA[0], west, width),
-      normalize(pointA[1], south, height),
-    ],
-    to: [
-      normalize(pointB[0], west, width),
-      normalize(pointB[1], south, height),
-    ],
+    from: [normalize(pointA[0], west, width), normalize(pointA[1], south, height)],
+    to: [normalize(pointB[0], west, width), normalize(pointB[1], south, height)],
   })) {
     // The grid is infinite; geohashes only cover the longitude/latitude domain.
-    if (
-      column < minColumn ||
-      column > maxColumn ||
-      row < minRow ||
-      row > maxRow
-    ) {
+    if (column < minColumn || column > maxColumn || row < minRow || row > maxRow) {
       continue;
     }
 
     geohashes.push(
-      ngeohash.encode(
-        south + (row + 0.5) * height,
-        west + (column + 0.5) * width,
-        precision,
-      ),
+      ngeohash.encode(south + (row + 0.5) * height, west + (column + 0.5) * width, precision)
     );
   }
 
